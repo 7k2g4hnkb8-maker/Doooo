@@ -2,65 +2,111 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>I love you Siso</title>
   <style>
-    body {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      background: #000;
+      width: 100%;
+      height: 100%;
+      background: #050206;
       color: #fff;
       font-family: system-ui, -apple-system, sans-serif;
-      display: grid;
-      place-items: center;
       overflow: hidden;
     }
 
-    /* شاشة البداية: بدّل #000 إلى #fff و #fff إلى #000 إذا حبيتها بيضاء */
     #splash {
       position: fixed;
       inset: 0;
-      background: #000;
-      color: #fff;
+      background: #050206;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      z-index: 10;
-      transition: opacity 0.5s ease;
+      gap: 16px;
+      z-index: 20;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
     }
+
     #splash.hide {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
     }
-    button {
+
+    #splash h2 {
+      margin: 0;
+      font-size: clamp(26px, 6vw, 40px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    #openBtn {
       background: #ff4d8d;
       color: #fff;
       border: 0;
       border-radius: 999px;
-      padding: 10px 18px;
+      padding: 12px 28px;
+      font-size: 16px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .wrap {
+    .stage {
       width: 100%;
-      max-width: 720px;
-      padding: 16px;
-      text-align: center;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 14px;
     }
-    video {
+
+    .art-frame {
+      position: relative;
+      width: min(92vw, 560px);
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #050206;
+      box-shadow: 0 0 60px rgba(255, 45, 117, 0.18);
+    }
+
+    .art-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, transparent 56%, #050206 100%);
+      pointer-events: none;
+    }
+
+    video#heartAnim {
       width: 100%;
-      height: auto;
-      border-radius: 14px;
-      background: #000;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.16);
+      filter: contrast(1.22) saturate(1.25) brightness(1.06);
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
+
+    video#heartAnim::-webkit-media-controls,
+    video#heartAnim::-webkit-media-controls-enclosure {
+      display: none !important;
+    }
+
     .by {
-      margin-top: 10px;
       font-size: 14px;
-      color: #bbb;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.72);
+      user-select: none;
     }
   </style>
 </head>
@@ -70,25 +116,35 @@
     <button id="openBtn" type="button">Open</button>
   </div>
 
-  <div class="wrap">
-    <video id="vid" autoplay loop muted playsinline controls>
-      <source src="https://github.com/7k2g4hnkb8-maker/Doooo/releases/download/V1/heart_ascii.mp4" type="video/mp4" />
-    </video>
+  <main class="stage" aria-label="Animated ASCII heart">
+    <div class="art-frame">
+      <video
+        id="heartAnim"
+        loop
+        muted
+        playsinline
+        preload="auto"
+        disablePictureInPicture
+        disableRemotePlayback
+        controlsList="nodownload nofullscreen noremoteplayback"
+      >
+        <source src="PASTE_YOUR_VIDEO_URL_HERE" type="video/mp4" />
+      </video>
+    </div>
     <div class="by">by abdou</div>
-  </div>
+  </main>
 
   <script>
     const splash = document.getElementById('splash');
-    const vid = document.getElementById('vid');
     const openBtn = document.getElementById('openBtn');
+    const anim = document.getElementById('heartAnim');
 
-    function enter() {
+    function startExperience() {
       splash.classList.add('hide');
-      vid.play().catch(() => {});
+      anim.play().catch(() => {});
     }
 
-    setTimeout(enter, 2000);
-    openBtn.addEventListener('click', enter);
+    openBtn.addEventListener('click', startExperience);
   </script>
 </body>
 </html>
