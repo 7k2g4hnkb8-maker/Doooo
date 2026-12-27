@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>I love you Siso</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #000;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    /* شاشة البداية: بدّل #000 إلى #fff و #fff إلى #000 إذا حبيتها بيضاء */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 10;
+      transition: opacity 0.5s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    button {
+      background: #ff4d8d;
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 720px;
+      padding: 16px;
+      text-align: center;
+    }
+    video {
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      background: #000;
+    }
+    .by {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #bbb;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <h2>I love you Siso</h2>
+    <button id="openBtn" type="button">Open</button>
+  </div>
+
+  <div class="wrap">
+    <video id="vid" autoplay loop muted playsinline controls>
+      <source src="./heart_ascii.mp4" type="video/mp4" />
+    </video>
+    <div class="by">by abdou</div>
+  </div>
+
+  <script>
+    const splash = document.getElementById('splash');
+    const vid = document.getElementById('vid');
+    const openBtn = document.getElementById('openBtn');
+
+    function enter() {
+      splash.classList.add('hide');
+      vid.play().catch(() => {});
+    }
+
+    setTimeout(enter, 2000);
+    openBtn.addEventListener('click', enter);
+  </script>
+</body>
+</html>
