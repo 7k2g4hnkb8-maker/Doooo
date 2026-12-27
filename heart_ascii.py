@@ -8,18 +8,9 @@ Everything on screen is made of text characters on a 120x64 grid:
   1.5-2.4s  the phrase dissolves into flying characters
   2.1-6.3s  the characters stream into a heart that fills smoothly from the tip up
   6.3-18.8s a 3D-shaded ascii heart, orbiting light, heartbeat, sonar rings,
-            "I love you" in 30 languages typed out letter by letter,
+            love phrases in clear languages typed out letter by letter,
             the big phrase decodes in the middle
   18.8-23.8 glow wave, rising ascii hearts, twinkling stars
-
-Usage
-  python heart_ascii.py out.mp4                      # standalone 720x704 video
-  python heart_ascii.py out.mp4 --src heart.mp4      # keep the code panel from the original video (720x1280)
-  python heart_ascii.py out.mp4 --range 0 476        # render only frames 0..475 (for splitting long renders)
-  python heart_ascii.py --still 0.5 1.8 4 9 21       # save PNG stills to ./stills
-
-Needs: python3, numpy, opencv-python, pillow (with raqm not required), ffmpeg in PATH.
-Fonts: DejaVu Sans Mono (+Bold) and Inter ExtraBold (falls back to DejaVu Sans Bold).
 """
 import numpy as np, cv2, math, sys, os, subprocess, argparse
 from PIL import Image, ImageDraw, ImageFont
@@ -154,11 +145,11 @@ def text_cov(lines, size, base_y, gap):
         d.text((360, y), ln, font=f, fill=255, anchor='ms')
         y += gap
     a = np.asarray(im, np.float32) / 255
-    return np.clip(cv2.resize(a, (C, R), interpolation=cv2.INTER_AREA) * 1.7, 0, 1)
+    return np.clip(cv2.resize(a, (C, R), interpolation=cv2.INTER_AREA) * 1.65, 0, 1)
 
 
-cov_in = text_cov(['I love you', 'siso'], 135, 305, 195)      # intro phrase
-cov_ce = text_cov(['I love you', 'siso'], 78, 330, 105)       # phrase inside the heart
+cov_in = text_cov(['I love you', 'Siso'], 140, 295, 205)      # intro phrase
+cov_ce = text_cov(['I love you', 'Siso'], 84, 325, 112)       # phrase inside the heart
 
 T_HOLD, T_DISS = 1.5, 0.9
 TF0, TF1, WF = 2.1, 6.3, 0.34
@@ -227,11 +218,12 @@ def particle_cells(t):
     return np.clip(acc * 0.6, 0, 1.2).astype(np.float32)
 
 
-# ------------------------------------------------------------------ words ("I love you" in 30 languages, ascii only)
-LANGS = ["T'estimo", 'Maite zaitut', 'Ek is lief vir jou', 'Seni seviyorum', 'Mahal kita', 'Ich liebe dich', 'Te amo', "Je t'aime",
-         'Ti amo', 'Eg elska thig', 'Wo ai ni', 'Saranghae', 'Ana behebak', 'Ami tomake bhalobashi', 'Dooset daram', 'As tave myliu',
-         'Mi amas vin', 'Te dua', 'Eu te amo', 'Miluji te', 'Te iubesc', "S'agapo", 'Aloha au ia oe', 'Mikvarkhar', 'Kocham cie',
-         'Es tevi milu', 'Jeg elsker deg', 'Ta gra agam duit', 'I love you', 'Ya tebya lyublyu']
+# ------------------------------------------------------------------ words (clear love phrases: EN, FR, IT, TR, ES, DE, PT, AR)
+LANGS = [
+    'I love you', 'Je t aime', 'Ti amo', 'Seni seviyorum',
+    'Te amo', 'Ich liebe dich', 'Eu te amo', 'Ana bahebak',
+    'My love', 'Mon amour', 'Amore mio', 'Askims'
+]
 fnt_w = ImageFont.truetype(F_MONOB, 20)
 CW2, CH2 = 2 * CW, 2 * CH
 
@@ -250,7 +242,8 @@ prot = (ce_lit[:, 0].min() - 3, ce_lit[:, 0].max() + 3, ce_lit[:, 1].min() - 6, 
 occ = np.zeros((R, C), bool)
 occ[prot[0]:prot[1] + 1, prot[2]:prot[3] + 1] = True
 words = []
-order_ = [LANGS[i % 30] for i in range(90)]
+n_langs = len(LANGS)
+order_ = [LANGS[i % n_langs] for i in range(60)]
 order_.sort(key=lambda s: -len(s))
 for s in order_:
     n2 = 2 * len(s)
@@ -266,10 +259,9 @@ for s in order_:
                           col=np.array([(1.0, 0.45, 0.76), (1.0, 0.82, 0.92), (1.0, 0.42, 0.92), (1.0, 0.62, 0.80)][rs.randint(4)], np.float32),
                           ph=rs.rand() * 6.28))
         break
-# second pass: greedy scan with short words to fill the gaps
-_rest = sorted([LANGS[i % 30] for i in range(60)], key=len)
+_rest = sorted([LANGS[i % n_langs] for i in range(40)], key=len)
 for s in _rest:
-    if len(words) >= 60:
+    if len(words) >= 42:
         break
     n2 = 2 * len(s)
     done = False
@@ -331,9 +323,9 @@ def render(t):
     wc = np.exp(-((wpos_c - (wphase * 1.5 - 0.25)) / 0.13) ** 2) * wave_amp
 
     lum = np.zeros((R, C), np.float32)
-    lumR = np.zeros((R, C), np.float32)       # cells drawn with random characters (rain / scramble)
-    tw = np.zeros((R, C), np.float32)         # tint weight for the intro phrase
-    cw_ = np.zeros((R, C), np.float32)        # weight for the big centre phrase colour
+    lumR = np.zeros((R, C), np.float32)
+    tw = np.zeros((R, C), np.float32)
+    cw_ = np.zeros((R, C), np.float32)
 
     # --- intro: rain decodes the phrase
     if t < TF0 + 0.8:
@@ -349,7 +341,7 @@ def render(t):
         lum += np.clip(txt * (1.0 + 0.35 * flash), 0, 1.25)
         tw = np.clip(txt * 1.5, 0, 1)
         lumR = np.maximum(lumR, trail * 0.9 * (cov_in < 0.05))
-        lum = np.maximum(lum, lumR * 0)  # keep text lum
+        lum = np.maximum(lum, lumR * 0)
 
     # --- heart
     lumH = np.zeros((R, C), np.float32)
@@ -370,15 +362,12 @@ def render(t):
         lumH = sc * (shade + 0.42 * ring_c) * gain + 0.38 * hl
         lumH += halo_c * 0.34 * float(sst((p - 0.2) / 0.5)) * gain
         lumH += wc * sc * 0.16
-        # sonar rings on every heartbeat
         if amp > 0.01:
             rr = bph * 1.9
             lumH += 0.55 * amp * np.exp(-((rad_c - rr) / 0.07) ** 2) * (1 - bph) ** 1.3 * (rad_c > 0.9)
-        # twinkling stars
         if t > 2.6:
             tw_ = np.maximum(0, np.sin(t * st_sp + st_ph)) ** 8 * float(sst((t - 2.6) / 1.2))
             lumH[st_idx[:, 0], st_idx[:, 1]] += 0.6 * tw_
-        # rising ascii hearts
         if t > 18.3:
             for h_ in fl:
                 u = (t - h_['ts']) / h_['dur']
@@ -406,8 +395,8 @@ def render(t):
         flash = locked * np.exp(-np.maximum(t - tdl, 0) / 0.25)
         scr = (cl > 0.2) & (locked < 0.5)
         lum_c = np.where(locked > 0.5, np.clip(cl * (1.05 + 0.4 * flash), 0, 1.25), 0)
-        dimc = cv2.dilate(cl, np.ones((3, 3), np.uint8))
-        lum = lum * (1 - 0.92 * np.clip(dimc * 1.5, 0, 1))
+        dimc = cv2.dilate(cl, np.ones((2, 2), np.uint8))
+        lum = lum * (1 - 0.94 * np.clip(dimc * 1.5, 0, 1))
         lum = np.maximum(lum, lum_c)
         lum[scr] = 0.95
         lumR = np.where(scr, 0.95, lumR)
@@ -453,11 +442,11 @@ def render(t):
         M = np.array([[s2, 0, CX * (1 - s2)], [0, s2, CY * (1 - s2)]], np.float32)
         main = cv2.warpAffine(main, M, (W, H), flags=cv2.INTER_LINEAR)
 
-    # --- glow
+    # --- glow (softer so Siso stays sharp)
     h2 = cv2.resize(main, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
     h4 = cv2.resize(h2, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
     up = lambda a: cv2.resize(a, (W, H), interpolation=cv2.INTER_LINEAR)
-    out = main + 0.45 * up(cv2.GaussianBlur(h2, (0, 0), 2.2)) + 0.55 * up(cv2.GaussianBlur(h2, (0, 0), 8.0)) + 0.60 * up(cv2.GaussianBlur(h4, (0, 0), 10.0))
+    out = main + 0.35 * up(cv2.GaussianBlur(h2, (0, 0), 2.0)) + 0.42 * up(cv2.GaussianBlur(h2, (0, 0), 7.0)) + 0.45 * up(cv2.GaussianBlur(h4, (0, 0), 9.0))
     out = np.clip(out, 0, 1) ** 0.95
     fade = np.ones(H, np.float32)
     fade[H - 30:] = np.linspace(1, 0, 30)
