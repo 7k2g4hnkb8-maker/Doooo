@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-ASCII heart animation  -  "I love you"
-=========================================
+ASCII heart animation  -  "I love you siso"
+==============================================
 Everything on screen is made of text characters on a 120x64 grid:
 
-  0.0-0.9s  matrix-style rain "decodes" the phrase I love you
+  0.0-0.9s  matrix-style rain "decodes" the phrase I love you siso
   1.5-2.4s  the phrase dissolves into flying characters
   2.1-6.3s  the characters stream into a heart that fills smoothly from the tip up
   6.3-18.8s a 3D-shaded ascii heart, orbiting light, heartbeat, sonar rings,
@@ -38,9 +38,9 @@ def find_font(*cands):
     raise SystemExit('font not found: ' + cands[0])
 
 
-F_MONO = find_font('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', '/usr/share/fonts/dejavu/DejaVuSansMono.ttf', 'DejaVuSansMono.ttf')
-F_MONOB = find_font('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf', '/usr/share/fonts/dejavu/DejaVuSansMono-Bold.ttf', 'DejaVuSansMono-Bold.ttf')
-F_BIG = find_font('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf')
+F_MONO = find_font('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', 'DejaVuSansMono.ttf')
+F_MONOB = find_font('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf', 'DejaVuSansMono-Bold.ttf')
+F_BIG = find_font('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf', '/usr/share/fonts/truetype/dejavu/DejaVuSansBold.ttf', 'DejaVuSansBold.ttf')
 
 
 def sst(x):
@@ -157,8 +157,8 @@ def text_cov(lines, size, base_y, gap):
     return np.clip(cv2.resize(a, (C, R), interpolation=cv2.INTER_AREA) * 1.7, 0, 1)
 
 
-cov_in = text_cov(['I love', 'you'], 190, 305, 205)      # intro phrase
-cov_ce = text_cov(['I love', 'you'], 104, 330, 112)      # phrase inside the heart
+cov_in = text_cov(['I love you', 'siso'], 135, 305, 195)      # intro phrase
+cov_ce = text_cov(['I love you', 'siso'], 78, 330, 105)       # phrase inside the heart
 
 T_HOLD, T_DISS = 1.5, 0.9
 TF0, TF1, WF = 2.1, 6.3, 0.34
